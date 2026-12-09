@@ -51,7 +51,22 @@ def parse_date(value, field):
 def late_fee(due, returned):
     """The late fee in cents for an item due on `due` and returned on `returned`."""
     # TODO (question 1.2): work out the late fee. Today nobody pays.
-    return 0
+    counter = 0
+    start_date = parse_date(due)
+    end_date = parse_date(returned)
+
+    delta = end_date-start_date
+    if delta <= 0:
+        return 0
+    else:
+        for i in range(delta.days + 1):
+            if i <= 5:
+                counter += 1
+        final_costs = counter * 50
+        if final_costs >= 1000:
+            return 1000
+        else:
+            return final_costs
 
 
 class LoanStore:
