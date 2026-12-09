@@ -2,9 +2,20 @@ from datetime import date
 
 import pytest
 
-from loanbook.loans import LoanConflict, LoanError, LoanStore, parse_date, late_fee
+from loanbook import loans
 
 def test_returned_on_time():
-    loan = LoanStore().borrow("CAM-01", "alice", date(2026, 12, 1), date(2026, 12, 1))
-    assert loan.loan_id == "L-1001"
-    assert loan.due == date(2026, 12, 8)
+    loan = loans("001", "001", "Loan_tester", "2026-11-01", "2026-12-01", "2026-12-01")
+    assert loan.fee_cents == 0
+
+def test_returned_1_weekday_late():
+    loan = loans("001", "001", "Loan_tester", "2026-11-01", "2026-12-01", "2026-12-02")
+    assert loan.fee_cents == 50
+
+def test_returned_over_weekend_1_day_late():
+    loan = loans("001", "001", "Loan_tester", "2026-11-01", "2026-12-04", "2026-12-07")
+    assert loan.fee_cents == 50
+
+def test_returned_after_limit():
+    loan = loans("001", "001", "Loan_tester", "2026-01-01", "2026-02-01", "2026-12-01")
+    assert loan.fee_cents == 1000

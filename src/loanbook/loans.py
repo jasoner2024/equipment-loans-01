@@ -57,16 +57,19 @@ def late_fee(due, returned):
 
     delta = end_date-start_date
     if delta <= 0:
-        return 0
+        Loan.fee_cents = 0
+        return Loan.fee_cents
     else:
         for i in range(delta.days + 1):
             if i <= 5:
                 counter += 1
         final_costs = counter * 50
         if final_costs >= 1000:
-            return 1000
+            Loan.fee_cents = 1000
+            return Loan.fee_cents
         else:
-            return final_costs
+            Loan.fee_cents = final_costs
+            return Loan.fee_cents
 
 
 class LoanStore:
