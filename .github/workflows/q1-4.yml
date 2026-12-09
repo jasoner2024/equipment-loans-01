@@ -1,0 +1,25 @@
+name: unit-tests
+
+on:
+  pull_request:
+    types: [review_requested, ready_for_review]
+
+permissions:
+  contents: read
+
+env:
+    Pull_request: ${{ github.event.number }}
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - run: echo "Unit tests ran for pull request \#$Pull_request"
