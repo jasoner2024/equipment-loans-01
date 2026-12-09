@@ -1,17 +1,28 @@
 name: Lint
 
-on: pull_request
+on: 
+  pull_request:
+    branches:
+      - "*"
+
+permissions:
+  contents: read
+
+env: 
+  GIT_SHA: ${{ github.sha }}
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
 
 jobs:
   lint:
     name: Python linter
     runs-on: ubuntu-latest
+    timeout-minutes: 600
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@$GIT_SHA #v7.0.1
+      - uses: actions/setup-python@$GIT_SHA #v7.1.0
         with:
           python-version: "3.12"
       - run: pip install ruff==0.17.6
       - run: ruff check .
       - name: Show the branch
-        run: echo "Linted the branch ${{ github.head_ref }}"
+        run: echo "Linted the branch $BRANCH_NAME"
